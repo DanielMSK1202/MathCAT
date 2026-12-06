@@ -1,0 +1,128 @@
+---
+# A right-aligned bar or dot row marks the trailing decimal digits.
+- name: repeating-decimal-stack
+  tag: mstack
+  variables:
+  - Digits: "m:msrow[@data-repeating-decimal='true']/m:mn"
+  - Decimal: "$Digits[.='.' or .=',']"
+  - Mark: "*[not(self::m:msrow[@data-repeating-decimal='true'])]"
+  - PeriodLength: "IfThenElse($Mark[self::m:msline], number($Mark/@length), count($Mark/*))"
+  - PrefixLength: "count($Digits) - $PeriodLength"
+  - DecimalPosition: "count($Decimal/preceding-sibling::m:mn)+1"
+  match:
+  - "count(*)=2 and $Digits and count($Decimal)=1 and not($Mark/@position) and"
+  - "$PeriodLength>0 and $PeriodLength=floor($PeriodLength) and"
+  - "$PeriodLength<=count($Decimal/following-sibling::m:mn) and"
+  - "not($Digits[position()>$PrefixLength][@data-separator]) and"
+  - "($Mark[self::m:msline] or"
+  - " (*[1][self::m:msrow] and $Mark/*[1][self::m:mo and .='.'] and $Mark/*[last()][self::m:mo and .='.'] and"
+  - "  not($Mark/*[position()>1 and position()<last() and not(self::m:none)])))"
+  replace:
+  - bookmark: "@id"
+  - x: "$Digits[position() < $DecimalPosition]"
+  - bookmark: "$Decimal/@id"
+  - t: "vergul"
+  - test:
+      if: "$DecimalPosition < $PrefixLength"
+      then: [x: "$Digits[position() > $DecimalPosition and position() <= $PrefixLength]"]
+  - pause: short
+  - t: "davri"
+  - x: "$Digits[position() > $PrefixLength]"
+  - pause: short
+
+# The shared canonicalizer supplies row and column roles used by English elementary math.
+- name: mstack-default
+  tag: mstack
+  match: "."
+  replace:
+  - bookmark: "@id"
+  - test:
+    - if: "@data-operator='+'"
+      then: [t: "ustun shaklida qoʻshish"]
+    - else_if: "@data-operator='-' or @data-operator='−'"
+      then: [t: "ustun shaklida ayirish"]
+    - else_if: "@data-operator='×' or @data-operator='*'"
+      then: [t: "ustun shaklida koʻpaytirish"]
+    - else: [t: "ustun shaklidagi hisob"]
+  - pause: medium
+  - insert:
+      nodes: "*"
+      replace: [pause: medium]
+  - pause: medium
+  - t: "hisob oxiri"
+
+- name: long-division
+  tag: mlongdiv
+  match: "count(*)>=3"
+  replace:
+  - bookmark: "@id"
+  - t: "ustun shaklida boʻlish"
+  - pause: short
+  - t: "boʻlinuvchi"
+  - x: "*[3]"
+  - t: "boʻluvchi"
+  - x: "*[1]"
+  - t: "boʻlinma"
+  - x: "*[2]"
+  - test:
+      if: "count(*)>3"
+      then:
+      - pause: medium
+      - t: "hisoblash qadamlari"
+      - insert:
+          nodes: "*[position()>3 and (position()!=last() or not(preceding-sibling::*[1][self::m:msline]) or self::m:msline)]"
+          replace: [pause: short]
+      - test:
+          if: "*[last()][preceding-sibling::*[1][self::m:msline] and not(self::m:msline)]"
+          then: [pause: medium, t: "qoldiq", x: "*[last()]"]
+  - pause: medium
+  - t: "boʻlish oxiri"
+
+- name: elementary-row
+  tag: msrow
+  match: "."
+  replace:
+  - bookmark: "@id"
+  - test:
+      if: "m:mo[@data-operator-column]"
+      then: [x: "m:mo[@data-operator-column]"]
+  - test:
+    - if: "count(*[@data-number])=1 and not(*[not(self::m:mn or self::m:none or self::m:mo[@data-operator-column])]) and
+           string-length(string(*[@data-number]/@data-number))<=3 and translate(string(*[@data-number]/@data-number), '0123456789', '')=''"
+      then: [x: "ToCardinal(number(*[@data-number]/@data-number))"]
+    - else: [x: "*[not(self::m:none or self::m:mo[@data-operator-column])]"]
+
+- name: elementary-separator
+  tag: msline
+  match: "."
+  replace: [bookmark: "@id", t: "chiziq"]
+
+- name: elementary-group
+  tag: msgroup
+  match: "."
+  replace:
+  - insert:
+      nodes: "*"
+      replace: [pause: medium]
+
+- name: elementary-carries
+  tag: mscarries
+  match: "."
+  replace:
+  - t: "oʻtkazilgan raqamlar"
+  - test:
+      if: "*[not(self::m:none)]"
+      then: [x: "*[not(self::m:none)]"]
+
+- name: elementary-carry
+  tag: mscarry
+  match: "."
+  replace:
+  - test:
+      if: "*[not(self::m:none)]"
+      then: [x: "*[not(self::m:none)]"]
+
+- name: empty-slot
+  tag: [none, mprescripts]
+  match: "."
+  replace: []

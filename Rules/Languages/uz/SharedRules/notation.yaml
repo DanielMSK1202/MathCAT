@@ -1,0 +1,171 @@
+---
+- name: blank-intent
+  tag: blank
+  match: "not(*)"
+  replace: [bookmark: "@id", phrase: "Nothing"]
+
+# Semantic invisible operators preserve their operands, including bare intent leaves.
+- name: invisible-operator-intent
+  tag: [invisible-times, invisible-separator]
+  match: "not(@data-intent-property) or contains(@data-intent-property, ':silent:')"
+  replace: [x: "*"]
+
+- name: simple-number-sets
+  tag: number-sets
+  match: "count(*)=1"
+  replace: [x: "*[1]"]
+
+# Keep the non-repeating prefix separate from the period, including leading zeros.
+- name: repeating-decimal
+  tag: repeating-decimal
+  match: "(count(*)=1 or count(*)=2) and not(contains(@data-intent-property, ':silent:'))"
+  replace:
+  - test:
+    - if: "count(*)=2"
+      then: [x: "*[1]", pause: short, t: "davri"]
+    - else_if: "@data-from-mathml='mover' and
+                (preceding-sibling::*[1][self::m:mn] or
+                 preceding-sibling::*[1][self::m:mo and .='⁢']/preceding-sibling::*[1][self::m:mn])"
+      then: [t: "davri"]
+    - else: [t: "davriy oʻnli kasr, davri"]
+  - bookmark: "*[last()]/@id"
+  - spell: "*[last()]"
+  - pause: short
+
+- name: multiscripts
+  tag: mmultiscripts
+  match: "."
+  replace:
+  - mmultiscripts:
+      process-order: [base, prescripts, postscripts]
+      base: [t: "asos", x: "*[1]"]
+      prescript-sub:
+      - test:
+          if: "$Subscript[not(self::m:none)]"
+          then: [t: "chap quyi indeks", x: "$Subscript"]
+      prescript-super:
+      - test:
+          if: "$Superscript[not(self::m:none)]"
+          then: [t: "chap yuqori indeks", x: "$Superscript"]
+      postscript-sub:
+      - test:
+          if: "$Subscript[not(self::m:none)]"
+          then: [t: "oʻng quyi indeks", x: "$Subscript"]
+      postscript-super:
+      - test:
+          if: "$Superscript[not(self::m:none)]"
+          then: [t: "oʻng yuqori indeks", x: "$Superscript"]
+  - t: "indekslar oxiri"
+
+- name: paired-accents
+  tag: munderover
+  match: "count(*)=3 and (@accent='true' or @accentunder='true')"
+  replace: [x: "*[1]", t: "ostida", x: "*[2]", t: "ustida", x: "*[3]"]
+
+- name: ordinary-over
+  tag: mover
+  match: "count(*)=2"
+  replace: [x: "*[1]", t: "ustida", x: "*[2]"]
+
+- name: ordinary-under
+  tag: munder
+  match: "count(*)=2"
+  replace: [x: "*[1]", t: "ostida", x: "*[2]"]
+
+- name: ordinary-under-over
+  tag: munderover
+  match: "count(*)=3"
+  replace: [x: "*[1]", t: "ostida", x: "*[2]", t: "ustida", x: "*[3]"]
+
+- name: enclosure
+  tag: menclose
+  match: "."
+  replace:
+  - test:
+    - if: "contains(@notation,'updiagonalstrike')"
+      then: [t: "pastdan yuqoriga chizilgan"]
+    - else_if: "contains(@notation,'downdiagonalstrike')"
+      then: [t: "yuqoridan pastga chizilgan"]
+    - else_if: "contains(@notation,'horizontalstrike') or contains(@notation,'verticalstrike')"
+      then: [t: "ustidan chizilgan"]
+    - else_if: "contains(@notation,'circle')"
+      then: [t: "doira ichida"]
+    - else_if: "contains(@notation,'box')"
+      then: [t: "ramka ichida"]
+    - else: [t: "ajratib koʻrsatilgan ifoda"]
+  - x: "*"
+  - t: "ajratilgan ifoda oxiri"
+
+- name: signed-superscript
+  tag: say-super
+  match: "count(*)=2"
+  replace: [x: "*[1]", t: "yuqori indeks", x: "*[2]"]
+
+- name: one-sided-limit
+  tag: mrow
+  match: "count(*)=3 and *[2]='→' and ancestor::m:limit and
+          *[3][self::m:say-super and *[2][.='+' or .='-' or .='−']] and
+          not(*[2]/@id=$NavNodeId or *[3]/@id=$NavNodeId)"
+  replace:
+  - x: "*[1]"
+  - t: "quyidagi qiymatga"
+  - x: "*[3]/*[1]"
+  - test:
+      if: "*[3]/*[2]='+'"
+      then: [t: "oʻng tomondan"]
+      else: [t: "chap tomondan"]
+  - t: "intiladi"
+
+- name: braced-set-builder
+  tag: mrow
+  match: "count(*)=3 and *[1]='{' and *[3]='}' and
+          *[2][self::m:mrow and count(*)=3 and *[2][self::m:mo and (.='∣' or .='|' or .=':')]] and
+          not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and
+          not(*[2]/*[2]/@id=$NavNodeId)"
+  replace: [t: "toʻplam", x: "*[2]/*[1]", t: "shart", x: "*[2]/*[3]", t: "toʻplam oxiri"]
+
+- name: binomial-coefficient
+  tag: [binomial, binomial-coefficient]
+  match: "count(*)=2"
+  replace: [t: "tanlashlar soni, jami", x: "*[1]", t: "tanlanadiganlar soni", x: "*[2]"]
+
+- name: interval
+  tag: [open-interval, closed-interval, open-closed-interval, closed-open-interval]
+  match: "count(*)=2"
+  replace:
+  - t: "oraliq"
+  - t: "chap chegarasi"
+  - x: "*[1]"
+  - test:
+      if: "self::m:closed-interval or self::m:closed-open-interval"
+      then: [t: "kiradi"]
+      else: [t: "kirmaydi"]
+  - t: "oʻng chegarasi"
+  - x: "*[2]"
+  - test:
+      if: "self::m:closed-interval or self::m:open-closed-interval"
+      then: [t: "kiradi"]
+      else: [t: "kirmaydi"]
+
+- name: piecewise-case
+  tag: mrow
+  match: "count(*)>=2 and parent::m:mtd and ../../parent::m:piecewise"
+  replace: [t: "qiymati", x: "*[1]", t: "sharti", x: "*[position()>1]"]
+
+- name: literal-superscript
+  tag: [msup, power]
+  match: "count(*)=2 and ancestor-or-self::*[contains(@data-intent-property, ':literal:')]"
+  replace: [x: "*[1]", t: "yuqori indeks", x: "*[2]", t: "indeks oxiri"]
+
+- name: divisibility
+  tag: mrow
+  match: "count(*)=3 and *[2][.='∣' or .='∤'] and not(*[2]/@id=$NavNodeId) and
+          not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')])"
+  replace:
+  - x: "*[1]"
+  - t: "quyidagi sonning"
+  - x: "*[3]"
+  - test:
+      if: "*[2]='∣'"
+      then: [t: "boʻluvchisi"]
+      else: [t: "boʻluvchisi emas"]

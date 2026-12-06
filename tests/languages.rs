@@ -33,4 +33,5 @@ mod Languages {
         mod elem_math;
     }
     mod es;
+    mod uz;
 }
