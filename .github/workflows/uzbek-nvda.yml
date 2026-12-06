@@ -37,26 +37,30 @@ jobs:
           if-no-files-found: error
   portable-nvda:
     needs: windows
-    runs-on: windows-latest
+    name: Portable NVDA (${{ matrix.host }})
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.host }}
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.13'
-          architecture: x64
       - uses: actions/download-artifact@v8
         with:
           name: Uzbek-NVDA-x64
           path: ${{ runner.temp }}/uz-addon
       - name: Load the exact add-on in portable NVDA and test its provider
         shell: pwsh
-        run: ./contrib/uzbek-nvda/test-portable.ps1 -ArtifactDir "$env:RUNNER_TEMP/uz-addon" -TestDir "$env:RUNNER_TEMP/uz-portable-check"
+        run: |
+          $browser = '${{ matrix.host }}' -eq 'windows-latest'
+          ./contrib/uzbek-nvda/test-portable.ps1 -ArtifactDir "$env:RUNNER_TEMP/uz-addon" -TestDir "$env:RUNNER_TEMP/uz-portable-check" -BrowserCheck:$browser
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: Uzbek-NVDA-portable-check
+          name: Uzbek-NVDA-portable-check-${{ matrix.host }}
           path: |
             ${{ runner.temp }}/uz-portable-check/nvda.log
             ${{ runner.temp }}/uz-portable-check/profile/uzbek-runtime.json
+            ${{ runner.temp }}/uz-portable-check/profile/uzbek-browser*
           if-no-files-found: warn

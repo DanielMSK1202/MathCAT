@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$ArtifactDir,
-    [Parameter(Mandatory=$true)][string]$TestDir
+    [Parameter(Mandatory=$true)][string]$TestDir,
+    [switch]$BrowserCheck
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
@@ -32,7 +33,7 @@ $addon = Join-Path $profile 'addons/MathCAT'
 $tester = Join-Path $profile 'addons/UzbekRuntimeCheck'
 $plugin = Join-Path $tester 'globalPlugins'
 New-Item -ItemType Directory $addon, $plugin | Out-Null
-python -m zipfile -e $artifact[0].FullName $addon
+[System.IO.Compression.ZipFile]::ExtractToDirectory($artifact[0].FullName, $addon)
 Copy-Item "$PSScriptRoot/check-runtime.py" (Join-Path $plugin 'uzbekRuntimeCheck.py')
 @'
 name = UzbekRuntimeCheck
@@ -45,6 +46,7 @@ lastTestedNVDAVersion = 2026.1
 '@ | Set-Content (Join-Path $tester 'manifest.ini')
 
 $result = Join-Path $profile 'uzbek-runtime.json'
+if ($BrowserCheck) { $env:MATHCAT_BROWSER_CHECK = "1" }
 $process = Start-Process $nvda -ArgumentList '--minimal', '--no-sr-flag', '--debug-logging', "--config-path=`"$profile`"", "--log-file=`"$log`"" -PassThru
 try {
     $deadline = (Get-Date).AddSeconds(50)
@@ -58,6 +60,7 @@ try {
     $payload = Get-Content $result -Raw | ConvertFrom-Json
     Get-Content $result
     if (-not $payload.passed) { throw 'Portable NVDA did not pass the provider check.' }
+    if ($BrowserCheck) { & "$PSScriptRoot/test-browser.ps1" -Profile $profile }
 } finally {
     if (-not $process.HasExited) {
         Start-Process $nvda -ArgumentList '-q' -Wait
