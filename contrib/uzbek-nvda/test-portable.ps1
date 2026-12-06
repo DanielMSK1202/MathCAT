@@ -45,6 +45,11 @@ minimumNVDAVersion = 2026.1
 lastTestedNVDAVersion = 2026.1
 '@ | Set-Content (Join-Path $tester 'manifest.ini')
 
+@'
+[update]
+    autoCheck = False
+'@ | Set-Content (Join-Path $profile 'nvda.ini')
+
 $result = Join-Path $profile 'uzbek-runtime.json'
 if ($BrowserCheck) { $env:MATHCAT_BROWSER_CHECK = "1" }
 $process = Start-Process $nvda -ArgumentList '--minimal', '--no-sr-flag', '--debug-logging', "--config-path=`"$profile`"", "--log-file=`"$log`"" -PassThru

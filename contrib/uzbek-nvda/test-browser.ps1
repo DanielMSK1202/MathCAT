@@ -1,25 +1,62 @@
 param([Parameter(Mandatory=$true)][string]$Profile)
 $ErrorActionPreference = 'Stop'
 Add-Type @'
+using System;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
+
 public static class TestKeyboard {
-    [DllImport("user32.dll")]
-    public static extern uint MapVirtualKey(uint code, uint mapType);
-    [DllImport("user32.dll")]
-    public static extern void keybd_event(byte key, byte scan, uint flags, System.UIntPtr extra);
+    [StructLayout(LayoutKind.Sequential)]
+    private struct KeyboardInput {
+        public ushort VirtualKey, Scan;
+        public uint Flags, Time;
+        public UIntPtr ExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MouseInput {
+        public int X, Y;
+        public uint Data, Flags, Time;
+        public UIntPtr ExtraInfo;
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    private struct InputData {
+        [FieldOffset(0)] public KeyboardInput Keyboard;
+        [FieldOffset(0)] public MouseInput Mouse;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Input {
+        public uint Type;
+        public InputData Data;
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint SendInput(uint count, Input[] inputs, int inputSize);
+
+    public static void Send(ushort scan, bool keyUp) {
+        const uint ScanCode = 8, Extended = 1, KeyUp = 2;
+        var input = new Input {
+            Type = 1,
+            Data = new InputData { Keyboard = new KeyboardInput {
+                Scan = (ushort)(scan & 0xff),
+                Flags = ScanCode | (scan > 0xff ? Extended : 0) | (keyUp ? KeyUp : 0)
+            }}
+        };
+        if (SendInput(1, new[] {input}, Marshal.SizeOf<Input>()) != 1)
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+    }
 }
 '@
-function Send-TestKeys([byte[]]$Keys) {
-    foreach ($key in $Keys) {
-        $scan = [TestKeyboard]::MapVirtualKey($key, 4)
-        $extended = [uint32][bool]($scan -band 0xff00)
-        [TestKeyboard]::keybd_event($key, ($scan -band 0xff), $extended, [UIntPtr]::Zero)
+function Send-TestKeys([uint16[]]$Scans) {
+    foreach ($scan in $Scans) {
+        [TestKeyboard]::Send($scan, $false)
+        Start-Sleep -Milliseconds 70
     }
-    [array]::Reverse($Keys)
-    foreach ($key in $Keys) {
-        $scan = [TestKeyboard]::MapVirtualKey($key, 4)
-        $extended = [uint32][bool]($scan -band 0xff00)
-        [TestKeyboard]::keybd_event($key, ($scan -band 0xff), ($extended -bor 2), [UIntPtr]::Zero)
+    for ($i = $Scans.Length - 1; $i -ge 0; $i--) {
+        [TestKeyboard]::Send($Scans[$i], $true)
+        Start-Sleep -Milliseconds 70
     }
 }
 function Wait-BrowserState([string]$Step, [scriptblock]$Predicate) {
@@ -50,17 +87,19 @@ Wait-BrowserState 'Browser opened the native MathML fixture' {
     param($s) $s.app -match 'chrome|msedge' -and ($s.name -match 'MathCAT NVDA keyboard check|Sinovni boshlash' -or $s.role -eq 'MATH')
 }
 $state = Get-Content (Join-Path $Profile 'uzbek-browser.json') -Raw | ConvertFrom-Json
-if ($state.role -ne 'MATH') { Send-TestKeys @(9) }
+if ($state.role -ne 'MATH') { Send-TestKeys @(0x0F) }
 Wait-BrowserState 'Tab reached the formula' { param($s) $s.app -match 'chrome|msedge' -and $s.role -eq 'MATH' }
-Send-TestKeys @(45, 18, 77) # Insert + Alt + M
-Wait-BrowserState 'NVDA entered MathCAT interaction' { param($s) $s.interaction }
-Send-TestKeys @(36) # Home to the first navigable position
-Wait-BrowserState 'Home reached the numerator' {
+Send-TestKeys @(0xE052, 0x38, 0x32) # Extended Insert + left Alt + M
+Wait-BrowserState 'NVDA entered MathCAT interaction at the numerator' {
     param($s) $s.interaction -and $s.node -eq 'browser-numerator' -and $s.speech[-1] -match 'ikki'
 }
-Send-TestKeys @(39) # Right
+Send-TestKeys @(0xE04D) # Extended Right Arrow
 Wait-BrowserState 'Right reached the denominator' {
     param($s) $s.interaction -and $s.node -eq 'browser-denominator' -and $s.speech[-1] -match 'uch'
 }
-Send-TestKeys @(27) # Escape
+Send-TestKeys @(0xE047) # Extended Home
+Wait-BrowserState 'Home returned to the numerator' {
+    param($s) $s.interaction -and $s.node -eq 'browser-numerator' -and $s.speech[-1] -match 'ikki'
+}
+Send-TestKeys @(0x01) # Escape
 Wait-BrowserState 'Escape returned to the browser' { param($s) -not $s.interaction -and $s.app -match 'chrome|msedge' }
