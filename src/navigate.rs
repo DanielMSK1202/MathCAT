@@ -379,6 +379,9 @@ fn context_get_int_variable<'c>(context: &sxd_xpath_no_unsafe::Context<'c>, var_
 pub fn do_mathml_navigate_key_press(mathml: Element,
             key: usize, shift_key: bool, control_key: bool, alt_key: bool, meta_key: bool) -> Result<String> {
     let (command, param) = key_press_to_command_and_param(key, shift_key, control_key, alt_key, meta_key)?;
+    if matches!(command, NavigationCommand::ReadTo) {
+        bail!("ReadTo navigation is not implemented");
+    }
     return do_navigate_command_and_param(mathml, command, param);
 }
 
@@ -387,6 +390,20 @@ fn do_navigate_command_and_param(mathml: Element, command: NavigationCommand, pa
 }
 
 pub fn do_navigate_command_string(mathml: Element, nav_command: &'static str) -> Result<String> {   
+    if nav_command == "Exit" {
+        NAVIGATION_STATE.with(|state| *state.borrow_mut() = NavigationState::new());
+        return Ok(String::new());
+    }
+
+    // Endpoint reads share movement rules. Keep the original command for speech and history.
+    let rule_command = match nav_command {
+        "ReadStart" => "MoveStart",
+        "ReadEnd" => "MoveEnd",
+        "ReadLineStart" => "MoveLineStart",
+        "ReadLineEnd" => "MoveLineEnd",
+        _ => nav_command,
+    };
+
     // first check to see if nav file has been changed -- don't bother checking in loop below
     NAVIGATION_RULES.with(|rules| {
         rules.borrow_mut().read_files()
@@ -417,6 +434,7 @@ pub fn do_navigate_command_string(mathml: Element, nav_command: &'static str) ->
             nav_state.speak_overview = rules.pref_manager.as_ref().borrow().pref_to_string("Overview") == "true";
 
             nav_state.init_navigation_context(rules_with_context.get_context(), nav_command, nav_state.top());
+            rules_with_context.get_context().set_variable("ReadEndpoint", rule_command != nav_command);
             
             // start navigation off at the right node
             // (the first entry is where navigation started -- there is nothing before that to go back to)
@@ -432,6 +450,7 @@ pub fn do_navigate_command_string(mathml: Element, nav_command: &'static str) ->
             let start_len = nav_state.history.len();
             let mut cumulative_speech = String::with_capacity(120);
             for loop_count in 0..LOOP_LIMIT {
+                rules_with_context.get_context().set_variable("NavCommand", rule_command);
                 let (speech, done) = apply_navigation_rules(mathml, nav_package.as_document(), nav_command, &rules, &mut rules_with_context, &mut nav_state, loop_count, start_len)?;
                 cumulative_speech = cumulative_speech + if loop_count==0 {""} else {" "} + speech.trim();
                 if done {
