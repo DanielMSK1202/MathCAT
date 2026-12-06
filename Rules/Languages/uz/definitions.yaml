@@ -15,6 +15,7 @@
     "congruence": !t "infix=kongruent",
     "coordinate": !t "function=koordinatalar",
     "cosine": !t "function=kosinus",
+    "covariance": !t "function=kovariatsiya",
     "definite-integral": !t "function=aniq integral",
     "derivative": !t "function=hosila",
     "determinant": !t "function=determinant",
@@ -279,6 +280,7 @@
     "sech": !t "giperbolik sekans", "csch": !t "giperbolik kosekans", "cosech": !t "giperbolik kosekans",
     "log": !t "logarifm", "ln": !t "natural logarifm", "lg": !t "oʻnli logarifm",
     "exp": !t "eksponenta", "lim": !t "limit",
+    "Cov": !t "kovariatsiya",
   }
 
 - UzbekRelations: {

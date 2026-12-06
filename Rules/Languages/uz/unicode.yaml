@@ -141,7 +141,11 @@
 - ";": [t: "nuqtali vergul"]
 - "…": [t: "koʻp nuqta"]
 - "⋯": [t: "koʻp nuqta"]
-- "!": [t: "faktorial"]
+- "!":
+  - test:
+      if: "ancestor-or-self::*[contains(@data-intent-property, ':literal:')]"
+      then: [t: "undov belgisi"]
+      else: [t: "faktorial"]
 - "∞": [t: "cheksizlik"]
 - "∑": [t: "yigʻindi"]
 - "⅀": [t: "yigʻindi"]
