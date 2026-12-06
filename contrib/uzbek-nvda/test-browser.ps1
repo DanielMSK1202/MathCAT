@@ -4,16 +4,22 @@ Add-Type @'
 using System.Runtime.InteropServices;
 public static class TestKeyboard {
     [DllImport("user32.dll")]
+    public static extern uint MapVirtualKey(uint code, uint mapType);
+    [DllImport("user32.dll")]
     public static extern void keybd_event(byte key, byte scan, uint flags, System.UIntPtr extra);
 }
 '@
 function Send-TestKeys([byte[]]$Keys) {
     foreach ($key in $Keys) {
-        [TestKeyboard]::keybd_event($key, 0, 0, [UIntPtr]::Zero)
+        $scan = [TestKeyboard]::MapVirtualKey($key, 4)
+        $extended = [uint32][bool]($scan -band 0xff00)
+        [TestKeyboard]::keybd_event($key, ($scan -band 0xff), $extended, [UIntPtr]::Zero)
     }
     [array]::Reverse($Keys)
     foreach ($key in $Keys) {
-        [TestKeyboard]::keybd_event($key, 0, 2, [UIntPtr]::Zero)
+        $scan = [TestKeyboard]::MapVirtualKey($key, 4)
+        $extended = [uint32][bool]($scan -band 0xff00)
+        [TestKeyboard]::keybd_event($key, ($scan -band 0xff), ($extended -bor 2), [UIntPtr]::Zero)
     }
 }
 function Wait-BrowserState([string]$Step, [scriptblock]$Predicate) {
@@ -50,11 +56,11 @@ Send-TestKeys @(45, 18, 77) # Insert + Alt + M
 Wait-BrowserState 'NVDA entered MathCAT interaction' { param($s) $s.interaction }
 Send-TestKeys @(36) # Home to the first navigable position
 Wait-BrowserState 'Home reached the numerator' {
-    param($s) $s.interaction -and $s.node -eq 'browser-numerator' -and ($s.speech -join ' ') -match 'ikki'
+    param($s) $s.interaction -and $s.node -eq 'browser-numerator' -and $s.speech[-1] -match 'ikki'
 }
 Send-TestKeys @(39) # Right
 Wait-BrowserState 'Right reached the denominator' {
-    param($s) $s.interaction -and $s.node -eq 'browser-denominator' -and ($s.speech -join ' ') -match 'uch'
+    param($s) $s.interaction -and $s.node -eq 'browser-denominator' -and $s.speech[-1] -match 'uch'
 }
 Send-TestKeys @(27) # Escape
 Wait-BrowserState 'Escape returned to the browser' { param($s) -not $s.interaction -and $s.app -match 'chrome|msedge' }

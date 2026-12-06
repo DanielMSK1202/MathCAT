@@ -55,6 +55,11 @@ jobs:
         run: |
           $browser = '${{ matrix.host }}' -eq 'windows-latest'
           ./contrib/uzbek-nvda/test-portable.ps1 -ArtifactDir "$env:RUNNER_TEMP/uz-addon" -TestDir "$env:RUNNER_TEMP/uz-portable-check" -BrowserCheck:$browser
+          $runtime = Get-Content "$env:RUNNER_TEMP/uz-portable-check/profile/uzbek-runtime.json" -Raw | ConvertFrom-Json
+          $expectedHost = if ($browser) { 'AMD64' } else { 'ARM64' }
+          if ($runtime.processArchitecture -ne 'AMD64' -or $runtime.nativeArchitecture -ne $expectedHost) {
+            throw "Expected x64 NVDA on $expectedHost."
+          }
       - uses: actions/upload-artifact@v7
         if: always()
         with:

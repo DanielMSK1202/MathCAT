@@ -1,6 +1,8 @@
 """CI-only plugin that tests the real MathCAT provider inside portable NVDA."""
 
 from collections import deque
+import ctypes
+from ctypes import wintypes
 import json
 import os
 from pathlib import Path
@@ -49,6 +51,20 @@ def observe_browser():
     wx.CallLater(250, observe_browser)
 
 
+def get_windows_architectures():
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.GetCurrentProcess.restype = wintypes.HANDLE
+    kernel.IsWow64Process2.argtypes = (
+        wintypes.HANDLE, ctypes.POINTER(wintypes.USHORT), ctypes.POINTER(wintypes.USHORT)
+    )
+    kernel.IsWow64Process2.restype = wintypes.BOOL
+    process, host = wintypes.USHORT(), wintypes.USHORT()
+    if not kernel.IsWow64Process2(kernel.GetCurrentProcess(), ctypes.byref(process), ctypes.byref(host)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    names = {0x8664: "AMD64", 0xAA64: "ARM64", 0x014C: "I386"}
+    return names[process.value or host.value], names[host.value]
+
+
 def check_provider():
     out = Path(globalVars.appArgs.configPath) / "uzbek-runtime.json"
     try:
@@ -72,10 +88,11 @@ def check_provider():
         assert libmathcat.GetNavigationMathMLId()[0] == "denominator"
         assert "ikki" in numerator and "uch" in denominator, (numerator, denominator)
         libmathcat.DoNavigateCommand("Exit")
+        process_arch, host_arch = get_windows_architectures()
         result = {
             "passed": True,
-            "processArchitecture": os.environ.get("PROCESSOR_ARCHITECTURE"),
-            "nativeArchitecture": os.environ.get("PROCESSOR_ARCHITEW6432") or os.environ.get("PROCESSOR_ARCHITECTURE"),
+            "processArchitecture": process_arch,
+            "nativeArchitecture": os.environ.get("PROCESSOR_ARCHITEW6432") or process_arch,
             "provider": type(provider).__module__,
             "speech": speech,
             "numerator": numerator,
