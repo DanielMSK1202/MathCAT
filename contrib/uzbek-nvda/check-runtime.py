@@ -6,6 +6,8 @@ from ctypes import wintypes
 import json
 import os
 from pathlib import Path
+import struct
+import sys
 import traceback
 
 import api
@@ -61,8 +63,19 @@ def get_windows_architectures():
     process, host = wintypes.USHORT(), wintypes.USHORT()
     if not kernel.IsWow64Process2(kernel.GetCurrentProcess(), ctypes.byref(process), ctypes.byref(host)):
         raise ctypes.WinError(ctypes.get_last_error())
-    names = {0x8664: "AMD64", 0xAA64: "ARM64", 0x014C: "I386"}
-    return names[process.value or host.value], names[host.value]
+    names = {0xAA64: "ARM64", 0x8664: "AMD64"}
+    return f"0x{process.value:04X}", names[host.value]
+
+
+def get_pe_machine(path):
+    with Path(path).open("rb") as image:
+        if image.read(2) != b"MZ":
+            raise ValueError(f"No DOS header in {path}")
+        image.seek(0x3C)
+        image.seek(struct.unpack("<I", image.read(4))[0])
+        if image.read(4) != b"PE\0\0":
+            raise ValueError(f"No PE signature in {path}")
+        return f"0x{struct.unpack('<H', image.read(2))[0]:04X}"
 
 
 def check_provider():
@@ -88,10 +101,12 @@ def check_provider():
         assert libmathcat.GetNavigationMathMLId()[0] == "denominator"
         assert "ikki" in numerator and "uch" in denominator, (numerator, denominator)
         libmathcat.DoNavigateCommand("Exit")
-        process_arch, host_arch = get_windows_architectures()
+        process_machine, host_arch = get_windows_architectures()
         result = {
             "passed": True,
-            "processArchitecture": process_arch,
+            "wow64ProcessMachine": process_machine,
+            "nvdaExecutableMachine": get_pe_machine(sys.executable),
+            "bindingMachine": get_pe_machine(libmathcat.__file__),
             "nativeArchitecture": os.environ.get("PROCESSOR_ARCHITEW6432") or process_arch,
             "provider": type(provider).__module__,
             "speech": speech,
