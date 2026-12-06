@@ -150,6 +150,18 @@ fn literal_notation_preserves_script_and_enclosure_boundaries() -> Result<()> {
         r#"<math><menclose notation="box"><mrow/></menclose></math>"#,
         "ramka ichida boʻsh katak ajratilgan ifoda oxiri",
     )?;
+    test(
+        "uz",
+        "SimpleSpeak",
+        r#"<math><menclose notation="roundedbox top northeastarrow"><mi>x</mi></menclose></math>"#,
+        "tepasida chiziq oʻng yuqoriga yoʻnalgan strelka burchaklari yumaloq ramka ichida iks ajratilgan ifoda oxiri",
+    )?;
+    test(
+        "uz",
+        "SimpleSpeak",
+        r#"<math><menclose notation="northeastsouthwestarrow horizontalstrike verticalstrike"><mi>x</mi></menclose></math>"#,
+        "yotiq chiziq bilan ustidan chizilgan tik chiziq bilan ustidan chizilgan oʻng yuqoridan chap pastgacha ikki uchli strelka iks ajratilgan ifoda oxiri",
+    )?;
     return test(
         "uz",
         "SimpleSpeak",
@@ -317,7 +329,7 @@ fn authored_intents_and_inferred_roles_preserve_scope() -> Result<()> {
         "uz",
         "SimpleSpeak",
         r#"<math><ms>hello</ms></math>"#,
-        "hello",
+        "matn hello matn oxiri",
     )?;
     return test(
         "uz",

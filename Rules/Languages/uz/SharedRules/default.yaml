@@ -105,8 +105,13 @@
   match: "@data-empty-in-2D='true' or self::m:mtd[not(*)]"
   replace: [t: "boʻsh katak"]
 
+- name: quoted-string
+  tag: ms
+  match: "."
+  replace: [bookmark: "@id", t: "matn", x: "text()", t: "matn oxiri"]
+
 - name: token
-  tag: [mi, mo, mtext, ms]
+  tag: [mi, mo, mtext]
   match: "."
   replace:
   - bookmark: "@id"
