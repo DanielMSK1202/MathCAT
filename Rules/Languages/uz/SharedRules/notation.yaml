@@ -97,6 +97,8 @@
 - name: enclosure
   tag: menclose
   match: "."
+  variables:
+  - Notation: "concat(' ', normalize-space(@notation), ' ')"
   replace:
   - test:
     - if: "contains(@notation,'updiagonalstrike') and contains(@notation,'downdiagonalstrike')"
@@ -105,14 +107,83 @@
       then: [t: "pastdan yuqoriga chizilgan"]
     - else_if: "contains(@notation,'downdiagonalstrike')"
       then: [t: "yuqoridan pastga chizilgan"]
-    - else_if: "contains(@notation,'horizontalstrike') or contains(@notation,'verticalstrike')"
-      then: [t: "ustidan chizilgan"]
-    - else_if: "not(contains(@notation,'circle') or contains(@notation,'box'))"
-      then: [t: "ajratib koʻrsatilgan ifoda"]
   - test:
-    - if: "contains(@notation,'circle')"
+      if: "contains($Notation, ' horizontalstrike ')"
+      then: [t: "yotiq chiziq bilan ustidan chizilgan"]
+  - test:
+      if: "contains($Notation, ' verticalstrike ')"
+      then: [t: "tik chiziq bilan ustidan chizilgan"]
+  - test:
+      if: "contains($Notation, ' left ')"
+      then: [t: "chap tomonida chiziq"]
+  - test:
+      if: "contains($Notation, ' right ')"
+      then: [t: "oʻng tomonida chiziq"]
+  - test:
+      if: "contains($Notation, ' top ')"
+      then: [t: "tepasida chiziq"]
+  - test:
+      if: "contains($Notation, ' bottom ')"
+      then: [t: "pastida chiziq"]
+  - test:
+      if: "contains($Notation, ' uparrow ')"
+      then: [t: "yuqoriga yoʻnalgan strelka"]
+  - test:
+      if: "contains($Notation, ' downarrow ')"
+      then: [t: "pastga yoʻnalgan strelka"]
+  - test:
+      if: "contains($Notation, ' leftarrow ')"
+      then: [t: "chapga yoʻnalgan strelka"]
+  - test:
+      if: "contains($Notation, ' rightarrow ')"
+      then: [t: "oʻngga yoʻnalgan strelka"]
+  - test:
+      if: "contains($Notation, ' northeastarrow ')"
+      then: [t: "oʻng yuqoriga yoʻnalgan strelka"]
+  - test:
+      if: "contains($Notation, ' southeastarrow ')"
+      then: [t: "oʻng pastga yoʻnalgan strelka"]
+  - test:
+      if: "contains($Notation, ' southwestarrow ')"
+      then: [t: "chap pastga yoʻnalgan strelka"]
+  - test:
+      if: "contains($Notation, ' northwestarrow ')"
+      then: [t: "chap yuqoriga yoʻnalgan strelka"]
+  - test:
+      if: "contains($Notation, ' updownarrow ')"
+      then: [t: "ikki uchli tik strelka"]
+  - test:
+      if: "contains($Notation, ' leftrightarrow ')"
+      then: [t: "ikki uchli yotiq strelka"]
+  - test:
+      if: "contains($Notation, ' northeastsouthwestarrow ')"
+      then: [t: "oʻng yuqoridan chap pastgacha ikki uchli strelka"]
+  - test:
+      if: "contains($Notation, ' northwestsoutheastarrow ')"
+      then: [t: "chap yuqoridan oʻng pastgacha ikki uchli strelka"]
+  - test:
+      if: "contains($Notation, ' actuarial ')"
+      then: [t: "aktuar belgisi"]
+  - test:
+      if: "contains($Notation, ' madrub ')"
+      then: [t: "arabcha faktorial belgisi"]
+  - test:
+      if: "contains($Notation, ' phasorangle ')"
+      then: [t: "fazor burchagi belgisi"]
+  - test:
+      if: "contains($Notation, ' radical ')"
+      then: [t: "kvadrat ildiz belgisi"]
+  - test:
+      if: "contains($Notation, ' longdiv ') or $Notation='  '"
+      then: [t: "ustun shaklida boʻlish belgisi"]
+  - test:
+      if: "contains($Notation, ' circle ')"
       then: [t: "doira ichida"]
-    - else_if: "contains(@notation,'box')"
+  - test:
+      if: "contains($Notation, ' roundedbox ')"
+      then: [t: "burchaklari yumaloq ramka ichida"]
+  - test:
+      if: "contains($Notation, ' box ')"
       then: [t: "ramka ichida"]
   - x: "*"
   - t: "ajratilgan ifoda oxiri"
