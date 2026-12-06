@@ -132,6 +132,11 @@
   match: "count(*)>0 and contains(@data-intent-property, ':silent:')"
   replace: [x: "*"]
 
+- name: nofix
+  tag: "*"
+  match: "contains(@data-intent-property, ':nofix:')"
+  replace: [x: "SpeakIntentName(name(.), $Verbosity, 'nofix')"]
+
 - name: infix
   tag: "*"
   match: "count(*)>0 and contains(@data-intent-property, ':infix:')"

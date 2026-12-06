@@ -40,6 +40,67 @@
       then: [t: "tartibi", x: "*[3]"]
   - t: "hosila oxiri"
 
+# Matching orders and implicit multiplication distinguish Leibniz notation from a written product.
+- name: higher-order-leibniz-derivative
+  tag: fraction
+  variables:
+  - Top: "*[1]"
+  - Bottom: "*[2]"
+  - Order: "$Top/*[1]/*[2]"
+  match:
+  - "count(*)=2 and not(ancestor-or-self::*[contains(@data-intent-property, ':literal:') or contains(@data-intent-property, ':silent:')]) and"
+  - "$Top[self::m:mrow and count(*)=3 and *[1][self::m:power and *[1][.='d' or .='ⅆ']] and *[2][.='⁢' and (@data-changed='added' or ../*[1]/*[1]='ⅆ')]] and"
+  - "$Bottom[self::m:mrow and count(*)=3 and *[1][.='d' or .='ⅆ'] and *[2][.='⁢' and (@data-changed='added' or ../*[1]='ⅆ')] and *[3][self::m:power and *[1][self::m:mi]]] and"
+  - "$Order[self::m:mn and number(.)>=2 and translate(., '0123456789', '')=''] and string($Order)=string($Bottom/*[3]/*[2])"
+  replace:
+  - t: "hosila, funksiya"
+  - x: "$Top/*[3]"
+  - t: "oʻzgaruvchi"
+  - x: "$Bottom/*[3]/*[1]"
+  - t: "tartibi"
+  - x: "$Order"
+  - t: "hosila oxiri"
+
+- name: higher-order-single-variable-partial
+  tag: fraction
+  variables:
+  - Top: "*[1]"
+  - Bottom: "*[2]"
+  - Order: "$Top/*[1]/*[2]"
+  match:
+  - "count(*)=2 and not(ancestor-or-self::*[contains(@data-intent-property, ':literal:') or contains(@data-intent-property, ':silent:')]) and"
+  - "$Top[self::m:mrow and count(*)=2 and *[1][self::m:power and *[1]='∂']] and"
+  - "$Bottom[self::m:mrow and count(*)=2 and *[1]='∂' and *[2][self::m:power and *[1][self::m:mi]]] and"
+  - "$Order[self::m:mn and number(.)>=2 and translate(., '0123456789', '')=''] and string($Order)=string($Bottom/*[2]/*[2])"
+  replace:
+  - t: "xususiy hosila, funksiya"
+  - x: "$Top/*[2]"
+  - t: "oʻzgaruvchi"
+  - x: "$Bottom/*[2]/*[1]"
+  - t: "tartibi"
+  - x: "$Order"
+  - t: "xususiy hosila oxiri"
+
+- name: evaluated-at
+  tag: evaluate
+  match: "(count(*)=2 or count(*)=3) and not(contains(@data-intent-property, ':silent:'))"
+  replace:
+  - x: "*[1]"
+  - t: "ifodaning quyidagi nuqtadagi qiymati"
+  # The upper-bound evaluation comes first in the difference F(b) - F(a).
+  - x: "*[last()]"
+  - test:
+      if: "not(IsNode(*[last()], 'leaf'))"
+      then: [t: "nuqta oxiri"]
+  - test:
+      if: "count(*)=3"
+      then:
+      - t: "minus shu ifodaning quyidagi nuqtadagi qiymati"
+      - x: "*[2]"
+      - test:
+          if: "not(IsNode(*[2], 'leaf'))"
+          then: [t: "nuqta oxiri"]
+
 - name: leibniz-derivative
   tag: fraction
   match: "count(*)=2 and

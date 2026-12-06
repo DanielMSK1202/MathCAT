@@ -10,6 +10,23 @@
   match: "not(@data-intent-property) or contains(@data-intent-property, ':silent:')"
   replace: [x: "*"]
 
+- name: complex-component
+  tag: [real-part, imaginary-part]
+  match: "count(*)<=1 and not(contains(@data-intent-property, ':silent:'))"
+  replace:
+  - bookmark: "@id"
+  - test:
+      if: "self::m:real-part"
+      then: [t: "haqiqiy qism"]
+      else: [t: "mavhum qism"]
+  - test:
+      if: "*[1]"
+      then:
+      - x: "*[1]"
+      - test:
+          if: "not(IsNode(*[1], 'leaf'))"
+          then: [t: "ifoda oxiri"]
+
 - name: simple-number-sets
   tag: number-sets
   match: "count(*)=1"
@@ -123,6 +140,12 @@
           not(ancestor-or-self::*[contains(@data-intent-property, ':literal:')]) and
           not(*[2]/*[2]/@id=$NavNodeId)"
   replace: [t: "toʻplam", x: "*[2]/*[1]", t: "shart", x: "*[2]/*[3]", t: "toʻplam oxiri"]
+
+# Shared intent inference uses pochhammer:infix for P with a population and sample size.
+- name: permutations
+  tag: pochhammer
+  match: "count(*)=2 and contains(@data-intent-property, ':infix:')"
+  replace: [t: "oʻrinlashtirishlar soni, jami", x: "*[1]", t: "tanlanadiganlar soni", x: "*[2]"]
 
 - name: binomial-coefficient
   tag: [binomial, binomial-coefficient]

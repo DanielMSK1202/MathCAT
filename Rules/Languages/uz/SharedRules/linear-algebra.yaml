@@ -78,6 +78,19 @@
       nodes: "*"
       replace: [t: "keyingi katak"]
 
+- name: norm
+  tag: [norm, subscripted-norm]
+  match: "(self::m:norm and count(*)=1 or self::m:subscripted-norm and count(*)=2) and not(contains(@data-intent-property, ':silent:'))"
+  replace:
+  - t: "norma"
+  - test:
+      if: "count(*)=2"
+      then: [t: "indeksi", x: "*[2]", t: "ifoda"]
+  - x: "*[1]"
+  - test:
+      if: "not(IsNode(*[1], 'leaf'))"
+      then: [t: "norma oxiri"]
+
 - name: named-vector
   tag: [vector, directed-vector]
   match: "count(*)=1 and *[1][self::m:mi and string-length(.)=1]"

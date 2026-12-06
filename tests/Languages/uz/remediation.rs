@@ -320,3 +320,58 @@ fn authored_pause_keeps_math_and_emits_ssml_break() -> Result<()> {
     anyhow::ensure!(paused.contains("iks") && paused.contains("igrek"), "{paused}");
     return Ok(());
 }
+
+/// Evaluation subtracts the lower value from the upper value and closes each compound endpoint.
+#[test]
+fn evaluate_compound_bounds_preserves_scope() -> Result<()> {
+    return test("uz", "SimpleSpeak",
+        r#"<math><mrow intent="evaluate($f,$a,$b)"><mi arg="f">f</mi><mrow arg="a"><mi>x</mi><mo>-</mo><mn>1</mn></mrow><mrow arg="b"><mi>x</mi><mo>+</mo><mn>1</mn></mrow></mrow><mo>+</mo><mn>2</mn></math>"#,
+        "ef ifodaning quyidagi nuqtadagi qiymati iks plus bir nuqta oxiri minus shu ifodaning quyidagi nuqtadagi qiymati iks minus bir nuqta oxiri plus ikki");
+}
+
+/// An indexed norm retains both the index and the full norm operand.
+#[test]
+fn indexed_norm_preserves_its_grouped_operand() -> Result<()> {
+    return test("uz", "SimpleSpeak",
+        "<math><msub><mrow><mo>∥</mo><mrow><mi>x</mi><mo>+</mo><mi>y</mi></mrow><mo>∥</mo></mrow><mi>p</mi></msub><mo>+</mo><mi>z</mi></math>",
+        "norma indeksi pe ifoda iks plus igrek norma oxiri plus zet");
+}
+
+/// Matching Leibniz orders imply a derivative. Mismatched orders retain the original fraction.
+#[test]
+fn leibniz_order_must_match_both_scripts() -> Result<()> {
+    test("uz", "SimpleSpeak",
+        "<math><mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><mi>y</mi></mrow><mrow><mi>d</mi><msup><mi>x</mi><mn>2</mn></msup></mrow></mfrac></math>",
+        "hosila, funksiya igrek oʻzgaruvchi iks tartibi ikki hosila oxiri")?;
+    test("uz", "SimpleSpeak",
+        "<math><mfrac><mrow><msup><mi>∂</mi><mn>3</mn></msup><mi>f</mi></mrow><mrow><mi>∂</mi><msup><mi>x</mi><mn>3</mn></msup></mrow></mfrac></math>",
+        "xususiy hosila, funksiya ef oʻzgaruvchi iks tartibi uch xususiy hosila oxiri")?;
+    return test("uz", "SimpleSpeak",
+        "<math><mfrac><mrow><msup><mi>d</mi><mn>2</mn></msup><mi>y</mi></mrow><mrow><mi>d</mi><msup><mi>x</mi><mn>3</mn></msup></mrow></mfrac></math>",
+        "kasr, surati de kvadrati koʻpaytirish igrek maxraji de koʻpaytirish iks kubi kasr oxiri");
+}
+
+/// The selected sample size is distinct from the population in a k-permutation.
+#[test]
+fn permutation_says_population_and_sample_size() -> Result<()> {
+    return test("uz", "SimpleSpeak", "<math><msubsup><mi>P</mi><mn>2</mn><mn>5</mn></msubsup></math>",
+        "oʻrinlashtirishlar soni, jami besh tanlanadiganlar soni ikki");
+}
+
+/// Standard glyphs use Uzbek speech and retain distinctions in context.
+#[test]
+fn unicode_fraction_arrow_and_inequality_in_context() -> Result<()> {
+    test("uz", "SimpleSpeak", "<math><mn>⅝</mn></math>", "sakkizdan besh")?;
+    test("uz", "SimpleSpeak", "<math><mi>a</mi><mo>↩</mo><mi>b</mi></math>", "a chapga ilgakli strelka be")?;
+    test("uz", "SimpleSpeak", "<math><mi>x</mi><mo>≨</mo><mn>2</mn></math>", "iks kichik, ammo teng emas ikki")?;
+    return test("uz", "SimpleSpeak", "<math><mo>∯</mo><mi>x</mi></math>", "yopiq sirt integrali iks");
+}
+
+/// Explicit and inferred complex component names reach Uzbek, including when the intent has no child.
+#[test]
+fn complex_components_keep_their_mathematical_roles() -> Result<()> {
+    test("uz", "SimpleSpeak", r#"<math><mi intent="real-part">ℜ</mi></math>"#, "haqiqiy qism")?;
+    test("uz", "SimpleSpeak", "<math><mi>ℑ</mi><mo>⁡</mo><mi>z</mi></math>", "mavhum qism argumenti zet")?;
+    return test("uz", "SimpleSpeak", r#"<math><mi intent="complex-numbers">C</mi></math>"#,
+        "kompleks sonlar toʻplami");
+}
