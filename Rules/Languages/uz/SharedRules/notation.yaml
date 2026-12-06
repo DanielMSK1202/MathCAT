@@ -99,19 +99,41 @@
   match: "."
   replace:
   - test:
-    - if: "contains(@notation,'updiagonalstrike')"
+    - if: "contains(@notation,'updiagonalstrike') and contains(@notation,'downdiagonalstrike')"
+      then: [t: "ikkala diagonal boʻylab ustidan chizilgan"]
+    - else_if: "contains(@notation,'updiagonalstrike')"
       then: [t: "pastdan yuqoriga chizilgan"]
     - else_if: "contains(@notation,'downdiagonalstrike')"
       then: [t: "yuqoridan pastga chizilgan"]
     - else_if: "contains(@notation,'horizontalstrike') or contains(@notation,'verticalstrike')"
       then: [t: "ustidan chizilgan"]
-    - else_if: "contains(@notation,'circle')"
+    - else_if: "not(contains(@notation,'circle') or contains(@notation,'box'))"
+      then: [t: "ajratib koʻrsatilgan ifoda"]
+  - test:
+    - if: "contains(@notation,'circle')"
       then: [t: "doira ichida"]
     - else_if: "contains(@notation,'box')"
       then: [t: "ramka ichida"]
-    - else: [t: "ajratib koʻrsatilgan ifoda"]
   - x: "*"
   - t: "ajratilgan ifoda oxiri"
+
+- name: literal-combined-scripts
+  tag: msubsup
+  match: "count(*)=3 and ancestor-or-self::*[contains(@data-intent-property, ':literal:')]"
+  replace: [x: "*[1]", t: "quyi indeks", x: "*[2]", t: "yuqori indeks", x: "*[3]", t: "indekslar oxiri"]
+
+- name: combined-pseudo-superscript
+  tag: [say-super, skip-super]
+  match: "count(*)=3"
+  replace:
+  - x: "*[1]"
+  - t: "quyi indeks"
+  - x: "*[2]"
+  - t: "indeks oxiri"
+  - test:
+      if: "self::m:say-super"
+      then: [t: "yuqori indeks"]
+  - x: "*[3]"
 
 - name: signed-superscript
   tag: say-super
