@@ -18,9 +18,12 @@ jobs:
         shell: pwsh
         run: |
           choco install gettext --yes --no-progress
-          $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + $env:Path
+          $env:Path += ';' + [Environment]::GetEnvironmentVariable('Path','Machine')
           Split-Path (Get-Command msgfmt).Source | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          python -m pip install SCons==4.10.1 Markdown==3.10.2
+          $py = Join-Path $env:pythonLocation python.exe
+          & $py -m pip install SCons==4.10.1 Markdown==3.10.2
+          & $py -m SCons --version
+          if ($LASTEXITCODE -ne 0) { throw 'SCons is unavailable to the runner Python.' }
       - name: Build and smoke test the exact checkout
         shell: pwsh
         run: ./contrib/uzbek-nvda/build-windows.ps1 -CoreCheckout . -BuildDir "$env:RUNNER_TEMP/uz-nvda"
