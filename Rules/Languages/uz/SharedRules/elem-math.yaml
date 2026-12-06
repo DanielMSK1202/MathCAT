@@ -75,8 +75,9 @@
   - x: "*[3]"
   - t: "boʻluvchi"
   - x: "*[1]"
-  - t: "boʻlinma"
-  - x: "*[2]"
+  - test:
+      if: "*[2][not(self::m:none) and not(IsBlank(.))]"
+      then: [t: "boʻlinma", x: "*[2]"]
   - test:
       if: "count(*)>3"
       then:
@@ -102,7 +103,7 @@
   replace:
   - bookmark: "@id"
   - test:
-    - if: "@data-grid-skip='true'"
+    - if: "@data-grid-skip='true' and not(*[not(self::m:none) and not(IsBlank(.))])"
       then:
       - test:
           if: "string(@id)=$NavNodeId"
