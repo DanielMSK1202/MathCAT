@@ -107,7 +107,7 @@ def check_provider():
             "wow64ProcessMachine": process_machine,
             "nvdaExecutableMachine": get_pe_machine(sys.executable),
             "bindingMachine": get_pe_machine(libmathcat.__file__),
-            "nativeArchitecture": os.environ.get("PROCESSOR_ARCHITEW6432") or process_arch,
+            "nativeArchitecture": host_arch,
             "provider": type(provider).__module__,
             "speech": speech,
             "numerator": numerator,
