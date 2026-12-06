@@ -27,9 +27,10 @@ def check_provider():
         )
         speech = " ".join(v for v in tokens if isinstance(v, str))
         assert "uchdan ikki" in " ".join(speech.split()), speech
-        libmathcat.SetNavigationNode("fraction", 0)
-        numerator = libmathcat.DoNavigateCommand("ZoomIn")
+        numerator = libmathcat.DoNavigateCommand("MoveStart")
+        assert libmathcat.GetNavigationMathMLId()[0] == "numerator"
         denominator = libmathcat.DoNavigateCommand("MoveNext")
+        assert libmathcat.GetNavigationMathMLId()[0] == "denominator"
         assert "ikki" in numerator and "uch" in denominator, (numerator, denominator)
         libmathcat.DoNavigateCommand("Exit")
         result = {
