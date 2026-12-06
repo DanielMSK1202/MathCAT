@@ -375,3 +375,21 @@ fn complex_components_keep_their_mathematical_roles() -> Result<()> {
     return test("uz", "SimpleSpeak", r#"<math><mi intent="complex-numbers">C</mi></math>"#,
         "kompleks sonlar toʻplami");
 }
+
+/// Explicit covariance and the Cov function name share the same Uzbek statistics term.
+#[test]
+fn covariance_uses_uzbek_statistics_terminology() -> Result<()> {
+    test("uz", "SimpleSpeak",
+        r#"<math><mrow intent="covariance($x,$y)"><mi arg="x">x</mi><mi arg="y">y</mi></mrow></math>"#,
+        "kovariatsiya iks vergul igrek")?;
+    return test("uz", "SimpleSpeak", "<math><mi>Cov</mi><mo>⁡</mo><mi>x</mi></math>",
+        "kovariatsiya argumenti iks");
+}
+
+/// Authored literal intent reads the written exclamation mark as punctuation.
+#[test]
+fn literal_exclamation_is_distinct_from_factorial() -> Result<()> {
+    test("uz", "SimpleSpeak", r#"<math><mrow intent=":literal"><mi>a</mi><mo>!</mo></mrow></math>"#,
+        "a undov belgisi")?;
+    return test("uz", "SimpleSpeak", "<math><mi>a</mi><mo>!</mo></math>", "a faktorial");
+}
