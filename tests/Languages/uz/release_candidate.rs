@@ -68,6 +68,12 @@ fn elementary_division_identifies_only_a_confirmed_remainder() -> Result<()> {
         r#"<math><mlongdiv><mn>3</mn><mn>1</mn><mn>5</mn><mn>3</mn><msline/><msrow><mn>2</mn><mn>0</mn></msrow></mlongdiv></math>"#,
         "ustun shaklida boʻlish, boʻlinuvchi besh boʻluvchi uch boʻlinma bir; hisoblash qadamlari uch, chiziq, yigirma; boʻlish oxiri",
     )?;
+    test(
+        "uz",
+        "SimpleSpeak",
+        r#"<math><mlongdiv><mn>3</mn><none/><mn>15</mn></mlongdiv></math>"#,
+        "ustun shaklida boʻlish, boʻlinuvchi oʻn besh boʻluvchi uch; boʻlish oxiri",
+    )?;
     return test(
         "uz",
         "SimpleSpeak",
@@ -96,6 +102,12 @@ fn elementary_carries_distinguish_padding_from_crossed_digits() -> Result<()> {
         "SimpleSpeak",
         r#"<math><mstack><mn>12</mn><msrow/><msline/><mn>12</mn></mstack></math>"#,
         "ustun shaklidagi hisob; oʻn ikki; chiziq; oʻn ikki; hisob oxiri",
+    )?;
+    test(
+        "uz",
+        "SimpleSpeak",
+        r#"<math><mstack><mn>1</mn><msrow><mtext>izoh</mtext></msrow><msline/><mn>1</mn></mstack></math>"#,
+        "ustun shaklidagi hisob; bir; izoh; chiziq; bir; hisob oxiri",
     )?;
     return test(
         "uz",
