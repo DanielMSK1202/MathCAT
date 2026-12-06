@@ -53,6 +53,19 @@
 
 - name: long-division
   tag: mlongdiv
+  variables:
+  - Last: "*[last()][self::m:msrow and preceding-sibling::*[1][self::m:msline]]"
+  - Digits: "string($Last/@data-row-digits)"
+  - Divisor: "string(*[1])"
+  - Quotient: "string(*[2]/@data-row-digits)"
+  - Dividend: "string(*[3]/@data-row-digits)"
+  # Treat a row as a remainder only when the displayed integer equation confirms it.
+  - HasRemainder: "$Last and not($Last/@data-position!='0') and
+                   string-length($Digits)<=15 and string-length($Divisor)<=15 and
+                   string-length($Quotient)<=15 and string-length($Dividend)<=15 and
+                   translate(concat($Digits,$Divisor,$Quotient,$Dividend), '0123456789', '')='' and
+                   number($Digits) >= 0 and number($Digits) < number($Divisor) and
+                   number($Dividend) = number($Divisor) * number($Quotient) + number($Digits)"
   match: "count(*)>=3"
   replace:
   - bookmark: "@id"
@@ -70,32 +83,55 @@
       - pause: medium
       - t: "hisoblash qadamlari"
       - insert:
-          nodes: "*[position()>3 and (position()!=last() or not(preceding-sibling::*[1][self::m:msline]) or self::m:msline)]"
+          nodes: "*[position()>3 and (position()!=last() or not($HasRemainder))]"
           replace: [pause: short]
       - test:
-          if: "*[last()][preceding-sibling::*[1][self::m:msline] and not(self::m:msline)]"
-          then: [pause: medium, t: "qoldiq", x: "*[last()]"]
+          if: "$HasRemainder"
+          then: [pause: medium, t: "qoldiq", x: "$Last"]
   - pause: medium
   - t: "boʻlish oxiri"
 
 - name: elementary-row
   tag: msrow
+  variables:
+  - Digits: "string(*[@data-number]/@data-number)"
+  - Operation: "m:mo[1][not(preceding-sibling::*[not(self::m:none)]) and
+                 (.='+' or .='-' or .='−' or .='×' or .='*' or @data-operator-column)]"
+  - Column: "m:mn[last()]/@data-digit-col"
   match: "."
   replace:
   - bookmark: "@id"
   - test:
-      if: "m:mo[@data-operator-column]"
-      then: [x: "m:mo[@data-operator-column]"]
+    - if: "@data-grid-skip='true'"
+      then:
+      - test:
+          if: "string(@id)=$NavNodeId"
+          then: [t: "boʻsh satr"]
+    - else_if: "count(*[@data-number])=1 and not(*[not(self::m:mn or self::m:none or self::m:mo[count(. | $Operation)=1])]) and
+                $Digits!='' and translate($Digits, '0123456789', '')=''"
+      then:
+      - test:
+          if: "$Operation"
+          then: [x: "$Operation"]
+      - test:
+          if: "string-length($Digits)<=3"
+          then: [x: "ToCardinal(number($Digits))"]
+          else: [t: "raqamlar", spell: "$Digits"]
+    - else: [x: "*[not(self::m:none)]"]
   - test:
-    - if: "count(*[@data-number])=1 and not(*[not(self::m:mn or self::m:none or self::m:mo[@data-operator-column])]) and
-           string-length(string(*[@data-number]/@data-number))<=3 and translate(string(*[@data-number]/@data-number), '0123456789', '')=''"
-      then: [x: "ToCardinal(number(*[@data-number]/@data-number))"]
-    - else: [x: "*[not(self::m:none or self::m:mo[@data-operator-column])]"]
+      if: "parent::m:mlongdiv and preceding-sibling::*[3] and number($Column)!=0 and
+           DefinitionValue(string($Column), 'Speech', 'ColumnsPlace')!=''"
+      then: [phrase: {key: "InPlaceColumn", slots: [lookup: {map: "ColumnsPlace", key: "string($Column)"}]}]
 
 - name: elementary-separator
   tag: msline
   match: "."
-  replace: [bookmark: "@id", t: "chiziq"]
+  replace:
+  - bookmark: "@id"
+  - t: "chiziq"
+  - test:
+      if: "number(@data-position)!=0 and DefinitionValue(string(@data-position), 'Speech', 'ColumnsPlace')!=''"
+      then: [phrase: {key: "InPlaceColumn", slots: [lookup: {map: "ColumnsPlace", key: "string(@data-position)"}]}]
 
 - name: elementary-group
   tag: msgroup
@@ -111,8 +147,41 @@
   replace:
   - t: "oʻtkazilgan raqamlar"
   - test:
-      if: "*[not(self::m:none)]"
-      then: [x: "*[not(self::m:none)]"]
+      if: "*"
+      then:
+      - insert:
+          nodes: "*"
+          replace: [pause: short]
+
+# Explicit blank carries may cross out a digit. Alignment padding is silent.
+- name: elementary-carry-slot
+  tag: [mscarry, mn, mtext, menclose, none]
+  variables:
+  - Empty: "self::m:none or self::m:mscarry[not(*[not(self::m:none)])] or IsBlank(.)"
+  - Crossed: "IfThenElse(boolean(@crossout), @crossout!='none',
+              (@data-crossout and @data-crossout!='none') or (../@crossout and ../@crossout!='none'))"
+  - Column: "string(@data-digit-col)"
+  match: "parent::m:mscarries"
+  replace:
+  - test:
+      if: "not($Empty) or ($Crossed and not(@data-changed='added'))"
+      then:
+      - bookmark: "@id"
+      - test:
+          if: "$Crossed"
+          then: [t: "ustidan chizilgan"]
+      - test:
+          if: "not($Empty)"
+          then:
+          - test:
+              if: "self::m:mscarry or self::m:menclose"
+              then: [x: "*[not(self::m:none)]"]
+              else: [spell: "text()"]
+      - test:
+        - if: "ancestor::*[@data-not-place-value] and $Column!=''"
+          then: [phrase: {key: "InColumnNumber", slots: [x: "count(preceding-sibling::*)+1"]}]
+        - else_if: "DefinitionValue($Column, 'Speech', 'ColumnsPlace')!=''"
+          then: [phrase: {key: "InPlaceColumn", slots: [lookup: {map: "ColumnsPlace", key: "$Column"}]}]
 
 - name: elementary-carry
   tag: mscarry

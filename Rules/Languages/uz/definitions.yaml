@@ -65,6 +65,7 @@
     "sine": !t "function=sinus",
     "square-root": !t "function=kvadrat ildiz",
     "sum": !t "function=yigʻindi",
+    "chemistry-concentration": !t "function=konsentratsiya",
     "say-super": !t "infix=yuqori indeks",
     "exclusive-or": !t "infix=istisnoli yoki || function=istisnoli yoki",
     "tangent": !t "function=tangens",
@@ -336,5 +337,5 @@
 - UzbekElements: {
     "H": !t "vodorod", "C": !t "uglerod", "N": !t "azot", "O": !t "kislorod",
     "Na": !t "natriy", "Cl": !t "xlor", "K": !t "kaliy", "Ca": !t "kalsiy",
-    "Fe": !t "temir", "S": !t "oltingugurt",
+    "Fe": !t "temir", "S": !t "oltingugurt", "U": !t "uran",
   }

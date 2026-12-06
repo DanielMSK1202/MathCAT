@@ -1,7 +1,7 @@
 ---
 - name: definite-integral
   tag: definite-integral
-  match: "count(*)=1 or count(*)=2"
+  match: "(count(*)=1 or count(*)=2) and not(contains(@data-intent-property, ':silent:'))"
   replace:
   - t: "aniq integral"
   - test:
@@ -16,7 +16,8 @@
 - name: named-derivative
   tag: derivative
   match: "count(*)=3 and *[1][self::m:mi and string-length(.)=1] and *[2][self::m:mi and string-length(.)=1] and
-          *[3][self::m:mn and string-length(.)<=15 and translate(., '0123456789', '')=''] and not(*[3]/@id=$NavNodeId)"
+          *[3][self::m:mn and string-length(.)<=15 and translate(., '0123456789', '')=''] and not(*[3]/@id=$NavNodeId) and
+          not(contains(@data-intent-property, ':silent:'))"
   replace:
   - x: "*[1]"
   - ct: "ning"
@@ -29,7 +30,7 @@
 
 - name: derivative
   tag: derivative
-  match: "count(*)=3"
+  match: "(count(*)=3) and not(contains(@data-intent-property, ':silent:'))"
   replace:
   - t: "hosila, funksiya"
   - x: "*[1]"
@@ -101,6 +102,30 @@
           if: "not(IsNode(*[2], 'leaf'))"
           then: [t: "nuqta oxiri"]
 
+# A function-application mark binds the differential operator to its operand.
+- name: leibniz-applied-operator
+  tag: mrow
+  variables:
+  - Top: "*[1]/*[1]"
+  - Bottom: "*[1]/*[2]"
+  - Order: "$Top/*[2]"
+  match:
+  - "count(*)=3 and *[1][self::m:fraction or self::m:mfrac] and *[2][self::m:mo and .='⁡'] and"
+  - "not(ancestor-or-self::*[contains(@data-intent-property, ':literal:') or contains(@data-intent-property, ':silent:')]) and"
+  - "$Bottom[self::m:mrow and count(*)=3 and *[1][.='d' or .='ⅆ'] and *[2][.='⁢' and (@data-changed='added' or ../*[1]='ⅆ')]] and"
+  - "(($Top[self::m:mi and (.='d' or .='ⅆ')] and $Bottom/*[3][self::m:mi]) or"
+  - " ($Top[(self::m:power or self::m:msup) and *[1][.='d' or .='ⅆ']] and $Bottom/*[3][(self::m:power or self::m:msup) and *[1][self::m:mi]] and $Order[self::m:mn and number(.)>=2 and translate(., '0123456789', '')=''] and string($Order)=string($Bottom/*[3]/*[2])))"
+  replace:
+  - bookmark: "@id"
+  - t: "hosila, funksiya"
+  - x: "*[3]"
+  - t: "oʻzgaruvchi"
+  - test:
+      if: "$Order"
+      then: [x: "$Bottom/*[3]/*[1]", t: "tartibi", x: "$Order"]
+      else: [x: "$Bottom/*[3]"]
+  - t: "hosila oxiri"
+
 - name: leibniz-derivative
   tag: fraction
   match: "count(*)=2 and
@@ -127,14 +152,14 @@
 
 - name: partial-derivative-symbol
   tag: partial-derivative
-  match: "count(*)=1"
+  match: "(count(*)=1) and not(contains(@data-intent-property, ':silent:'))"
   replace:
   - t: "xususiy hosila, oʻzgaruvchi"
   - x: "*[1]"
 
 - name: partial-derivative
   tag: partial-derivative
-  match: "count(*)>=3 and count(*) mod 2=1"
+  match: "(count(*)>=3 and count(*) mod 2=1) and not(contains(@data-intent-property, ':silent:'))"
   replace:
   - t: "xususiy hosila, funksiya"
   - x: "*[1]"
