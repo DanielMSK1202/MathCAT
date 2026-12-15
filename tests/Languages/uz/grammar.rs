@@ -231,6 +231,8 @@ fn single_glyph_fractions() -> Result<()> {
 #[test]
 fn mixed_single_token_fraction() -> Result<()> {
     test("uz", "SimpleSpeak", "<math><mn>2½</mn></math>", "ikki butun ikkidan bir")?;
+    test("uz", "SimpleSpeak", "<math><mn>𝟚½</mn></math>", "ikki butun ikkidan bir")?;
+    test("uz", "SimpleSpeak", "<math><mn>1 234⅔</mn></math>", "bir ming ikki yuz oʻttiz toʻrt butun uchdan ikki")?;
     test("uz", "SimpleSpeak", "<math><mn>−2⅚</mn></math>", "minus ikki butun oltidan besh")?;
     test("uz", "SimpleSpeak", "<math><mn>+4½</mn></math>", "plus toʻrt butun ikkidan bir")?;
     test("uz", "SimpleSpeak", "<math><mn>1234⅔</mn></math>", "bir ming ikki yuz oʻttiz toʻrt butun uchdan ikki")?;

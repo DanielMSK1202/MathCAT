@@ -18,12 +18,13 @@
   tag: mn
   match: "not(@data-roman-numeral) and $Number!=''"
   variables:
-  - Last: "substring(., string-length(.))"
-  - Whole: "substring(., 1, string-length(.) - 1)"
+  - Digits: "translate(., '𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵𝟶𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾𝟿', '01234567890123456789012345678901234567890123456789')"
+  - Last: "substring($Digits, string-length($Digits))"
+  - Whole: "substring($Digits, 1, string-length($Digits) - 1)"
   - WholeDigits: "substring($Whole, IfThenElse(contains('+-−', substring($Whole, 1, 1)), 2, 1))"
-  - Mixed: "$WholeDigits!='' and contains('¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞↉', $Last) and translate($WholeDigits, '0123456789', '')=''"
-  - Input: "IfThenElse($Mixed, $Whole, string(.))"
-  - Number: "NormalizeSpeechNumber(translate($Input, '𝟎𝟏𝟐𝟑𝟒𝟓𝟔𝟕𝟖𝟗𝟘𝟙𝟚𝟛𝟜𝟝𝟞𝟟𝟠𝟡𝟢𝟣𝟤𝟥𝟦𝟧𝟨𝟩𝟪𝟫𝟬𝟭𝟮𝟯𝟰𝟱𝟲𝟳𝟴𝟵𝟶𝟷𝟸𝟹𝟺𝟻𝟼𝟽𝟾𝟿', '01234567890123456789012345678901234567890123456789'), $DecimalSeparators, $DecimalSeparator='Auto')"
+  - Mixed: "$WholeDigits!='' and contains('¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞↉', $Last) and translate($WholeDigits, '0123456789   ', '')=''"
+  - Input: "IfThenElse($Mixed, $Whole, $Digits)"
+  - Number: "NormalizeSpeechNumber($Input, $DecimalSeparators, $DecimalSeparator='Auto')"
   - Unsigned: "translate($Number, '+-−', '')"
   - Decimal: "'.'"
   - Integer: "substring-before(concat($Unsigned, $Decimal), $Decimal)"
