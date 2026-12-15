@@ -161,6 +161,17 @@
       then: [t: "qalin"]
   - x: "translate('.', '𝛜𝛝𝛞𝛟𝛠𝛡𝝐𝝑𝝒𝝓𝝔𝝕', 'εθκφρπεθκφρπ')"
 
+# Mathematical italic variants and the nabla / partial symbols between the Greek ranges.
+- "𝜖𝜗𝜘𝜙𝜚𝜛":
+  - x: "translate('.', '𝜖𝜗𝜘𝜙𝜚𝜛', 'εθκφρπ')"
+- "𝛁𝛛𝜵𝝏𝝯𝞉𝞩𝟃":
+  - test:
+      if: "$Verbosity='Verbose'"
+      then: [t: "qalin"]
+  - x: "translate('.', '𝛁𝛛𝜵𝝏𝝯𝞉𝞩𝟃', '∇∂∇∂∇∂∇∂')"
+- "𝛻𝜕":
+  - x: "translate('.', '𝛻𝜕', '∇∂')"
+
 # Required characters with established terms or descriptive glyph readings.
 - "℄": [t: "markaz chizigʻi belgisi"]
 - "℅": [t: "manzil orqali yetkazish belgisi"]
@@ -197,6 +208,9 @@
 - "⅋": [t: "aylantirilgan ampersand"]
 - "⅌": [t: "har biriga"]
 - "ⅎ": [t: "aylantirilgan kichik ef"]
+- "¼": [x: "DefinitionValue('4', 'Speech', 'FractionDenominators')", x: "ToCardinal(1)"]
+- "½": [x: "DefinitionValue('2', 'Speech', 'FractionDenominators')", x: "ToCardinal(1)"]
+- "¾": [x: "DefinitionValue('4', 'Speech', 'FractionDenominators')", x: "ToCardinal(3)"]
 - "⅐": [x: "DefinitionValue('7', 'Speech', 'FractionDenominators')", x: "ToCardinal(1)"]
 - "⅑": [x: "DefinitionValue('9', 'Speech', 'FractionDenominators')", x: "ToCardinal(1)"]
 - "⅒": [x: "DefinitionValue('10', 'Speech', 'FractionDenominators')", x: "ToCardinal(1)"]

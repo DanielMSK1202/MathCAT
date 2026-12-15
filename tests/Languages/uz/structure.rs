@@ -331,3 +331,17 @@ fn counted_imperial_units() -> Result<()> {
     test("uz", "SimpleSpeak", r#"<math><mn>3</mn><mi intent=":unit">ft</mi></math>"#, "uch fut")?;
     return test("uz", "SimpleSpeak", r#"<math><mn>4</mn><mi intent=":unit">mi</mi></math>"#, "toʻrt mil");
 }
+
+/// Annotated SI symbols are units, not variable names or element symbols.
+#[test]
+fn derived_si_units() -> Result<()> {
+    for (symbol, reading) in [
+        ("rad", "radian"), ("sr", "steradian"), ("lm", "lyumen"), ("lx", "lyuks"),
+        ("C", "kulon"), ("S", "simens"), ("H", "genri"), ("kat", "katal"),
+        ("mH", "milligenri"), ("µC", "mikrokulon"), ("zs", "zeptosekund"), ("ys", "ioktosekund"),
+    ] {
+        let mathml = format!(r#"<math><mn>2</mn><mi intent=":unit">{symbol}</mi></math>"#);
+        test("uz", "SimpleSpeak", &mathml, &format!("ikki {reading}"))?;
+    }
+    return test("uz", "SimpleSpeak", "<math><mn>2</mn><mi>C</mi></math>", "ikki bosh harf se");
+}

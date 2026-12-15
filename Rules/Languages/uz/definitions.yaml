@@ -1,6 +1,31 @@
 ---
 - include: "../../definitions.yaml"
 
+# Local sets replace rather than extend the shared ones. Keep all names from
+# Rules/definitions.yaml so the parser also recognizes standard spellings.
+- TrigFunctionNames: {
+    "ctg",
+    "cos", "cosec", "cosech", "cosh", "cot", "cotan", "cotanh", "coth", "csc", "csch", "sec",
+    "sech", "sin", "sinh", "tan", "tang", "tanh", "tg", "ln", "log", "lg"
+  }
+
+- AdditionalFunctionNames: {
+    "arctg", "arcctg",
+    "arccos", "arccosec", "arccosech", "arccosh", "arccot", "arccotan", "arccotanh", "arccoth",
+    "arccsc", "arccsch", "arcsec", "arcsech", "arcsin", "arcsinh", "arctan", "arctang", "arctanh",
+    "exp", "Exp", "expt", "arg", "im", "Im", "ℑ", "re", "Re", "ℜ", "Pr", "cis", "gcd", "lcm",
+    "min", "max", "deg", "det", "rank", "rg", "sgn", "dim", "hom", "ker", "tr", "rot", "div",
+    "Dim", "Hom", "Ker", "Tr", "inf", "lim", "liminf", "limsup", "sup", "injlim", "projlim",
+    "inj lim", "proj lim", "lim\u2006sup", "lim\u2006inf", "inj\u2006lim", "proj\u2006lim", "arc",
+    "amp", "amplitude", "antilog", "antilogarithm", "argument", "colog", "cologarithm", "cosine",
+    "hyperbolic cosine", "cotangent", "hyperbolic cotangent", "covers", "coversine", "cosecant",
+    "hyperbolic cosecant", "ctn", "ctnh", "determinant", "erf", "error function", "exponential",
+    "exsec", "exsecant", "grad", "gradient", "hav", "haversine", "limit", "upper limit",
+    "lower limit", "natural logarithm", "logarithm", "maximum", "minimum", "real part", "secant",
+    "hyperbolic secant", "sine", "hyperbolic sine", "supremum", "tangent", "hyperbolic tangent",
+    "vers", "versine"
+  }
+
 - IntentMappings: {
     "absolute-value": !t "function=modul",
     "addition": !t "infix=plus",
@@ -297,6 +322,12 @@
     "Cov": !t "kovariatsiya",
   }
 
+# Dative -ga becomes -ka after spoken igrek and cheksizlik.
+- UzbekDativeK: {
+    "y", "Y", "𝐘", "𝐲", "𝑌", "𝑦", "𝒀", "𝒚", "𝒴", "𝓎", "𝓨", "𝔂", "𝔜", "𝔶",
+    "𝕐", "𝕪", "𝖄", "𝖞", "𝖸", "𝗒", "𝗬", "𝘆", "𝘠", "𝘺", "𝙔", "𝙮", "𝚈", "𝚢", "∞"
+  }
+
 - UzbekRelations: {
     "<": !t "kichik",
     ">": !t "katta",
@@ -329,7 +360,7 @@
     "T": !t "tera", "G": !t "giga", "M": !t "mega", "k": !t "kilo",
     "h": !t "gekto", "da": !t "deka", "d": !t "detsi", "c": !t "santi",
     "m": !t "milli", "µ": !t "mikro", "μ": !t "mikro", "n": !t "nano",
-    "p": !t "piko", "f": !t "femto", "a": !t "atto",
+    "p": !t "piko", "f": !t "femto", "a": !t "atto", "z": !t "zepto", "y": !t "iokto",
   }
 - SIUnits: {
     "m": !t "metr", "g": !t "gramm", "s": !t "sekund", "A": !t "amper",
@@ -337,6 +368,8 @@
     "l": !t "litr", "L": !t "litr", "Hz": !t "gers", "N": !t "nyuton",
     "Pa": !t "paskal", "J": !t "joul", "W": !t "vatt", "V": !t "volt",
     "F": !t "farad", "Ω": !t "om", "Wb": !t "veber", "T": !t "tesla",
+    "rad": !t "radian", "sr": !t "steradian", "lm": !t "lyumen", "lx": !t "lyuks",
+    "C": !t "kulon", "S": !t "simens", "H": !t "genri", "kat": !t "katal",
     "Bq": !t "bekkerel", "Gy": !t "grey", "Sv": !t "zivert",
   }
 - UnitsWithoutPrefixes: {

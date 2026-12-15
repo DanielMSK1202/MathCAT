@@ -202,3 +202,38 @@ fn implicit_constant() -> Result<()> {
         r#"<math><mrow><mn>2</mn><mi>ⅈ</mi></mrow></math>"#,
         "ikki koʻpaytirish mavhum birlik");
 }
+
+/// Dative suffixes follow the final spoken sound, not the written digit.
+#[test]
+fn dative_after_ellik() -> Result<()> {
+    test("uz", "SimpleSpeak", "<math><mi>x</mi><mo>=</mo><mn>50</mn></math>", "iks ellikka teng")?;
+    test("uz", "SimpleSpeak", "<math><mi>x</mi><mo>∶</mo><mn>150</mn></math>", "iksning yuz ellikka nisbati")?;
+    return test("uz", "SimpleSpeak", "<math><mi>x</mi><mo>&lt;</mo><mn>50</mn></math>", "iks ellikdan kichik");
+}
+
+/// Igrek and cheksizlik take -ka in both plain and styled notation.
+#[test]
+fn dative_after_symbol_ending_in_k() -> Result<()> {
+    test("uz", "SimpleSpeak", "<math><mi>x</mi><mo>=</mo><mi>y</mi></math>", "iks igrekka teng")?;
+    test("uz", "SimpleSpeak", "<math><mi>x</mi><mo>∶</mo><mi>𝑦</mi></math>", "iksning igrekka nisbati")?;
+    return test("uz", "SimpleSpeak", "<math><mi>x</mi><mo>=</mo><mo>∞</mo></math>", "iks cheksizlikka teng");
+}
+
+/// Latin-1 fractions have the same readings as the equivalent mfrac elements.
+#[test]
+fn single_glyph_fractions() -> Result<()> {
+    test("uz", "SimpleSpeak", "<math><mn>¼</mn></math>", "toʻrtdan bir")?;
+    test("uz", "SimpleSpeak", "<math><mn>½</mn></math>", "ikkidan bir")?;
+    return test("uz", "SimpleSpeak", "<math><mn>¾</mn></math>", "toʻrtdan uch");
+}
+
+/// A fraction written inside an mn is part of the number, not a product.
+#[test]
+fn mixed_single_token_fraction() -> Result<()> {
+    test("uz", "SimpleSpeak", "<math><mn>2½</mn></math>", "ikki butun ikkidan bir")?;
+    test("uz", "SimpleSpeak", "<math><mn>−2⅚</mn></math>", "minus ikki butun oltidan besh")?;
+    test("uz", "SimpleSpeak", "<math><mn>+4½</mn></math>", "plus toʻrt butun ikkidan bir")?;
+    test("uz", "SimpleSpeak", "<math><mn>1234⅔</mn></math>", "bir ming ikki yuz oʻttiz toʻrt butun uchdan ikki")?;
+    return test("uz", "SimpleSpeak", "<math><mn>2</mn><mo>×</mo><mn>¾</mn></math>",
+        "ikki koʻpaytirish toʻrtdan uch");
+}

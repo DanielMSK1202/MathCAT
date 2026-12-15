@@ -29,6 +29,8 @@
           then: [ct: "dan"]
         - else_if: "$Right[self::m:mn and (number(.) mod 100=40)]"
           then: [ct: "qa"]
+        - else_if: "$Right[self::m:mn and number(.) mod 100=50] or $Right[self::m:mi and IsInDefinition(., 'Speech', 'UzbekDativeK')]"
+          then: [ct: "ka"]
         - else: [ct: "ga"]
       else:
       - test:

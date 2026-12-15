@@ -384,3 +384,20 @@ fn cartesian_power_of_number_set() -> Result<()> {
     return test("uz", "SimpleSpeak", r#"<math><msup><mi>ℝ</mi><mn>3</mn></msup></math>"#,
         "haqiqiy sonlar toʻplami dekart darajasi uch");
 }
+
+/// Conventional Uzbek abbreviations do not need an explicit ApplyFunction.
+#[test]
+fn implicit_local_trig_functions() -> Result<()> {
+    test("uz", "SimpleSpeak", "<math><mi>ctg</mi><mi>x</mi></math>", "kotangens argumenti iks")?;
+    test("uz", "SimpleSpeak", "<math><mi>arctg</mi><mi>x</mi></math>", "arktangens argumenti iks")?;
+    return test("uz", "SimpleSpeak", "<math><mi>arcctg</mi><mi>x</mi></math>", "arkkotangens argumenti iks");
+}
+
+/// A power can modify the function; an explicit product must stay a product.
+#[test]
+fn powered_or_multiplied_cotangent() -> Result<()> {
+    test("uz", "SimpleSpeak", "<math><msup><mi>ctg</mi><mn>2</mn></msup><mi>x</mi></math>",
+        "kotangens kvadrati argumenti iks")?;
+    return test("uz", "SimpleSpeak", "<math><mi>ctg</mi><mo>×</mo><mi>x</mi></math>",
+        "kotangens koʻpaytirish iks");
+}

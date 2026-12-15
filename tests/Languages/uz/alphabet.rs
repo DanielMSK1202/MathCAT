@@ -328,3 +328,11 @@ fn greek_psi() -> Result<()> {
 fn greek_omega() -> Result<()> {
     return test("uz", "SimpleSpeak", "<math><mi>ω</mi></math>", "omega");
 }
+
+/// Mathematical Greek variants and operators keep their plain symbol names.
+#[test]
+fn styled_greek_and_operators() -> Result<()> {
+    test("uz", "SimpleSpeak", "<math><mi>𝜖</mi></math>", "epsilon")?;
+    test("uz", "SimpleSpeak", "<math><mi>𝛁</mi></math>", "nabla")?;
+    return test("uz", "SimpleSpeak", "<math><mi>𝜕</mi></math>", "xususiy differensial belgisi");
+}

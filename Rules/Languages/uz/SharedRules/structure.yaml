@@ -36,9 +36,11 @@
       - ct: "ning"
       - x: "*[2]"
       - test:
-          if: "*[2][self::m:mn and number(.) mod 100=40]"
+        - if: "*[2][self::m:mn and number(.) mod 100=40]"
           then: [ct: "qa"]
-          else: [ct: "ga"]
+        - else_if: "*[2][self::m:mn and number(.) mod 100=50] or *[2][self::m:mi and IsInDefinition(., 'Speech', 'UzbekDativeK')]"
+          then: [ct: "ka"]
+        - else: [ct: "ga"]
       - t: "nisbati"
       else:
       - t: "nisbat, birinchi had"
